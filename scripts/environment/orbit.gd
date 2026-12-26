@@ -8,10 +8,10 @@ const PADS := [
 	Vector3(390,-1150,350), Vector3(-35,-1410,390), Vector3(380,-1680,340), Vector3(800,-1960,350),
 	Vector3(1220,-2250,350), Vector3(1640,-2500,320), Vector3(1220,-2770,330), Vector3(800,-3030,330),
 	Vector3(370,-3320,380), Vector3(-90,-3650,390), Vector3(420,-4050,400), Vector3(970,-4560,420),
-	Vector3(1590,-5210,440), Vector3(920,-5990,460), Vector3(180,-6880,470), Vector3(-620,-7900,570)
+	Vector3(1590,-5210,480), Vector3(920,-5990,500), Vector3(180,-6880,510), Vector3(-620,-7900,570)
 ]
 const GUST := Rect2(980,-2960,440,870)
-var decks := []
+var moving_decks := []
 var zone := 0
 
 func _enter_tree():
@@ -22,6 +22,8 @@ func _enter_tree():
 
 func _build_track():
 	course = "ORBIT"
+	$HUD/Bar.add_theme_color_override("font_color",Color("19181a"))
+	$HUD/Controls.add_theme_color_override("font_color",Color("19181a"))
 	var hint := preload("res://scripts/ui/route_hint.gd").new()
 	hint.world = self
 	if Session.adventure:
@@ -52,7 +54,8 @@ func add_deck(pad: Vector3, biome: int, number: int, arrow: int, kind: String):
 	var deck := Deck.new()
 	deck.setup(pad,biome,number,arrow,kind)
 	add_child(deck)
-	decks.append(deck)
+	if kind not in ["fixed","ice"]:
+		moving_decks.append(deck)
 
 func _physics_process(dt):
 	if get_tree().paused or not is_instance_valid(car):
@@ -65,28 +68,28 @@ func _physics_process(dt):
 	for i in [4,8,12,16]:
 		if altitude > -PADS[i].y-140:
 			zone += 1
-	for deck in decks:
-		if deck.kind != "fixed" and absf(deck.position.y+altitude)<1500:
+	for deck in moving_decks:
+		if absf(deck.position.y+altitude)<1500:
 			deck.advance(dt,car)
 
 func _process(dt):
 	super(dt)
-	var ink := Color("19181a")
-	$HUD/Bar.add_theme_color_override("font_color",ink)
-	$HUD/Controls.add_theme_color_override("font_color",ink)
 	if not get_tree().paused and not car.debug:
-		$HUD/Bar.text = "  %s     /     %.2f g     R  Retry     F3  Data" % [ZONES[zone],car.gravity_scale]
+		var line := "  %s     /     %.2f g     R  Retry     F3  Data" % [ZONES[zone],car.gravity_scale]
 		if Session.adventure:
-			$HUD/Bar.text += "   Adventure   /   CP %02d" % Session.checkpoint
+			line += "   Adventure   /   CP %02d" % Session.checkpoint
 		else:
-			$HUD/Bar.text += "   Classic"
+			line += "   Classic"
 		if Session.save_failed:
-			$HUD/Bar.text = "   Save failed"
+			line = "   Save failed"
 		if GUST.has_point(car.position):
-			$HUD/Bar.text += "      WIND  ↗"
+			line += "      WIND  ↗"
+		if $HUD/Bar.text!=line:
+			$HUD/Bar.text = line
 
 func _draw_signs():
-	_landmarks()
+	if get_meta("detail",true):
+		_landmarks()
 	draw_string(ThemeDB.fallback_font,Vector2(-180,104),"INFINITE MAZE STUDIOS",HORIZONTAL_ALIGNMENT_CENTER,360,21,Color("bdbbb6"))
 	for x in [-195,195]:
 		draw_line(Vector2(x,95),Vector2(x*1.6,93),Color("a7a6a3"),1.6,true)

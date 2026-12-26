@@ -11,6 +11,7 @@ extends RigidBody2D
 @export var wheel_inertia := 850.0
 @export var free_speed := 920.0
 var debug := false
+var was_moving := true
 var automated := false
 var throttle := 0.0
 var boost := false
@@ -36,4 +37,7 @@ func _physics_process(dt):
 		$AirControl.step(self, steer)
 
 func _process(_dt):
-	$Art.queue_redraw()
+	var moving := linear_velocity.length_squared()>0.25 or absf(angular_velocity)>0.01 or absf($Front.wheel.omega)+absf($Rear.wheel.omega)>0.01 or debug
+	if moving or was_moving:
+		$Art.queue_redraw()
+	was_moving = moving

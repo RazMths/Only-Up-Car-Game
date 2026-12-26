@@ -3,9 +3,24 @@ extends Node2D
 const Pen = preload("res://scripts/art/ink.gd")
 var detailed := true
 var drift := 0.0
+var last := Vector2.INF
+var previous_zoom := 0.0
+var previous_size := Vector2.ZERO
+var wind_time := 0.0
 
 func _process(dt):
+	var camera := get_parent() as Camera2D
+	var size := get_viewport_rect().size
 	drift += dt*7
+	wind_time += dt
+	var moving := last.distance_squared_to(camera.position)>0.5
+	var clouds := detailed and camera.position.y>-4000 and wind_time>=0.05
+	if not moving and not clouds and absf(previous_zoom-camera.zoom.x)<0.001 and size==previous_size:
+		return
+	previous_size = size
+	previous_zoom = camera.zoom.x
+	last = camera.position
+	wind_time = 0
 	queue_redraw()
 
 func _draw():
@@ -51,6 +66,8 @@ func _draw():
 		for i in range(start-1,start+ceili(half.x*2/360)+3):
 			var x := i*360-shift.x
 			var y: float = -120+layer*82+sin(i*7.5+layer)*91-shift.y*0.55
+			if x+300 < -half.x or x-324 > half.x or y>half.y:
+				continue
 			var tip := Vector2(x,y)
 			var ridge := PackedVector2Array([tip+Vector2(-324,245),tip+Vector2(-91,76),tip+Vector2(-68,78),tip,tip+Vector2(43,58),tip+Vector2(70,69),tip+Vector2(300,245)])
 			var outline := ridge.duplicate()

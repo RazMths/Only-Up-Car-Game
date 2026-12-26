@@ -2,6 +2,7 @@ extends Node2D
 
 @export var flame_length := 60.0
 @export var side := 1.0
+var last_power := 0.0
 var smoke: CPUParticles2D
 var dust: CPUParticles2D
 
@@ -28,6 +29,9 @@ func plume(tint: Color, direction: Vector2, duration: float, size: float) -> CPU
 
 func _process(_dt):
 	var jets := get_parent()
+	if jets.power==0 and last_power==0:
+		return
+	last_power = jets.power
 	for p in [smoke, dust]:
 		p.initial_velocity_max = 210 * jets.power
 		p.initial_velocity_min = 0.6 * p.initial_velocity_max

@@ -62,7 +62,7 @@ func draw_paper():
 	paper.draw_string(font,Vector2(77,153),"ROAD TO",0,-1,60,Pen.BLACK)
 	paper.draw_string(font,Vector2(73,244),"ORBIT",0,-1,102,RED)
 	Pen.stroke(paper,Vector2(83,260),Vector2(438,260),Pen.BLACK,3)
-	paper.draw_string(font,Vector2(82,611),"07    /    ROAD TO ORBIT",0,-1,14,Pen.BLACK)
+	paper.draw_string(font,Vector2(82,611),"08    /    ROAD TO ORBIT",0,-1,14,Pen.BLACK)
 
 func option(title: String, action: Callable):
 	var btn := Button.new()

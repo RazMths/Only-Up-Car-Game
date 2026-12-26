@@ -41,6 +41,18 @@ func _ready():
 	_build_track()
 	$HUD/Controls.text = "SPACE  Jet     Q / E  Rotate     TAB  Tracks     T  Timer"
 	car = $Car
+	var sound := preload("res://scripts/audio/vehicle_sound.gd").new()
+	sound.name = "VehicleSound"
+	car.add_child(sound)
+	var fx := preload("res://scripts/effects/road_fx.gd").new()
+	fx.name = "RoadFX"
+	fx.detailed = Session.prefs["Full detail"]
+	car.add_child(fx)
+	fx.impact.connect(sound.impact)
+	if not fx.detailed:
+		for nozzle in $Car/Thrusters.get_children():
+			nozzle.smoke.amount = 5
+			nozzle.dust.amount = 4
 	var adventure := course=="ORBIT" and Session.adventure
 	$Progress.begin(car, "ADVENTURE" if adventure else course, summit)
 	if adventure:
@@ -107,9 +119,11 @@ func _unhandled_input(event):
 		car.debug = not car.debug
 
 func _process(_dt):
-	var label := "  ORBIT    /    07   %s       A D  Drive     S  Brake     R  Reset     F3  Data     F4  Shake %s" % [course, "ON" if $Camera.shake_enabled else "OFF"]
+	if course=="ORBIT" and not car.debug and not get_tree().paused:
+		return
+	var label := "  ORBIT    /    08   %s       A D  Drive     S  Brake     R  Reset     F3  Data     F4  Shake %s" % [course, "ON" if $Camera.shake_enabled else "OFF"]
 	if car.debug:
-		label = "  %.1f km/h     REAR %.0f N     FRONT %.0f N     + COM     | suspension" % [car.linear_velocity.length()*0.036,car.get_node("Rear").load_force/100,car.get_node("Front").load_force/100]
+		label = "  %.1f km/h     REAR %.0f N     FRONT %.0f N     + COM    %d FPS" % [car.linear_velocity.length()*0.036,car.get_node("Rear").load_force/100,car.get_node("Front").load_force/100,Engine.get_frames_per_second()]
 	$HUD/Bar.text = "   PAUSED    /    ESC" if get_tree().paused else label
 
 func _draw():
@@ -125,6 +139,8 @@ func _draw():
 		draw_colored_polygon(fill,Color("242326"))
 		draw_polyline(path,Color("19181a"),22,true)
 		draw_polyline(path,entry[1].tint,5,true)
+		if not get_meta("detail",true):
+			continue
 		for j in range(path.size()-1):
 			var start := path[j]
 			var end := path[j+1]
