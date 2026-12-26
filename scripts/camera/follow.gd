@@ -15,6 +15,7 @@ func _ready():
 	position = anchor + Vector2.UP*100
 	var sky := Node2D.new()
 	sky.set_script(preload("res://scripts/environment/sky.gd"))
+	sky.set("detailed",get_parent().get_meta("detail",true))
 	sky.z_index = -10
 	add_child(sky)
 

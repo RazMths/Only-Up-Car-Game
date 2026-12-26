@@ -1,6 +1,7 @@
 extends Node2D
 
 const Pen = preload("res://scripts/art/ink.gd")
+var detailed := true
 var drift := 0.0
 
 func _process(dt):
@@ -13,6 +14,8 @@ func _draw():
 	var pos := camera.position
 	var night := smoothstep(2600,5100,-pos.y)
 	draw_rect(Rect2(-half-Vector2.ONE*18,half*2+Vector2.ONE*36),Color("f8f6ec").lerp(Color("1b1b20"),night))
+	if not detailed:
+		return
 	if night>0:
 		for i in 110:
 			var p := Vector2(wrapf(i*127.36-pos.x*0.08,-half.x,half.x),wrapf(i*i*17.47-pos.y*0.08,-half.y,half.y))

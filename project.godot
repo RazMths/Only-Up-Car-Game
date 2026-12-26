@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Road to Orbit"
-run/main_scene="res://scenes/levels/orbit.tscn"
+run/main_scene="res://studio/intro.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 
 [display]

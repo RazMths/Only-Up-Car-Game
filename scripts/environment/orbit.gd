@@ -14,10 +14,18 @@ const GUST := Rect2(980,-2960,440,870)
 var decks := []
 var zone := 0
 
+func _enter_tree():
+	super()
+	if Session.adventure and Session.checkpoint:
+		var pad: Vector3 = PADS[Session.checkpoint-1]
+		$Car.position = Vector2(pad.x,pad.y-40)
+
 func _build_track():
 	course = "ORBIT"
 	var hint := preload("res://scripts/ui/route_hint.gd").new()
 	hint.world = self
+	if Session.adventure:
+		hint.next = Session.checkpoint
 	$HUD.add_child(hint)
 	summit = PADS[-1]
 	road([-1850,-700,-1850,-210,-1450,-210,-1050,-40,-840,-125,-530,0,1440,0,1800,-160,2250,-160,2250,-700],1.1,"fffbec")
@@ -68,12 +76,18 @@ func _process(dt):
 	$HUD/Controls.add_theme_color_override("font_color",ink)
 	if not get_tree().paused and not car.debug:
 		$HUD/Bar.text = "  %s     /     %.2f g     R  Retry     F3  Data" % [ZONES[zone],car.gravity_scale]
+		if Session.adventure:
+			$HUD/Bar.text += "   Adventure   /   CP %02d" % Session.checkpoint
+		else:
+			$HUD/Bar.text += "   Classic"
+		if Session.save_failed:
+			$HUD/Bar.text = "   Save failed"
 		if GUST.has_point(car.position):
 			$HUD/Bar.text += "      WIND  ↗"
 
 func _draw_signs():
 	_landmarks()
-	draw_string(ThemeDB.fallback_font,Vector2(-180,104),"INFINITE MAZE STUDIO",HORIZONTAL_ALIGNMENT_CENTER,360,21,Color("bdbbb6"))
+	draw_string(ThemeDB.fallback_font,Vector2(-180,104),"INFINITE MAZE STUDIOS",HORIZONTAL_ALIGNMENT_CENTER,360,21,Color("bdbbb6"))
 	for x in [-195,195]:
 		draw_line(Vector2(x,95),Vector2(x*1.6,93),Color("a7a6a3"),1.6,true)
 	draw_string(ThemeDB.fallback_font,Vector2(-140,42),"START     /     01   >>>",0,-1,20,Color.WHITE)

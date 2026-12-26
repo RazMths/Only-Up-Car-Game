@@ -5,8 +5,8 @@
 3. [x] Playground & Camera — مكتملة. ساحة موسعة وكاميرا ديناميكية.
 4. [x] Core Game Loop — مكتملة. الصعود والسقوط والارتفاع وإعادة المحاولة.
 5. [x] Level Design — مكتملة. الأرض والمدينة والسحب والغلاف العلوي والفضاء.
-6. [x] Visual Identity — المرحلة الحالية، نسخة بصرية أولى. رسوم وإضاءة وخلفيات متعددة الطبقات.
-7. [ ] UI & Progression — التالية بعد الموافقة. القوائم والحفظ ونمطا Classic وAdventure.
-8. [ ] Polish & Optimization — المؤثرات وموازنة الصعوبة والأداء.
+6. [x] Visual Identity — مكتملة، نسخة بصرية أولى. رسوم وإضاءة وخلفيات متعددة الطبقات.
+7. [x] UI & Progression — المرحلة الحالية مكتملة. القوائم والحفظ ونمطا Classic وAdventure.
+8. [ ] Polish & Optimization — التالية بعد الموافقة. المؤثرات وموازنة الصعوبة والأداء.
 
-أعد تشغيل tests/run.gd وtests/flight.gd وtests/climb.gd وtests/progress.gd وtests/orbit.gd وtests/decks.gd بعد التغييرات وقارن النتائج بخط الأساس في docs/results.txt. أضف اختبارات لكل مرحلة واطلب الموافقة قبل البدء بالمرحلة التالية.
+أعد تشغيل tests/run.gd وtests/flight.gd وtests/climb.gd وtests/progress.gd وtests/orbit.gd وtests/decks.gd وtests/session.gd بعد التغييرات وقارن النتائج بخط الأساس في docs/results.txt. أضف اختبارات لكل مرحلة واطلب الموافقة قبل البدء بالمرحلة التالية.

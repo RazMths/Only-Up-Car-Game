@@ -1,6 +1,8 @@
 extends Node2D
 
 const Surface = preload("res://scripts/physics/surface.gd")
+const Session = preload("res://scripts/managers/session.gd")
+var pause_menu: CanvasLayer
 var summit := Vector3.ZERO
 var course := "RUNWAY"
 var roads := []
@@ -14,6 +16,10 @@ const bindings = {
 	"pitch_left":[KEY_Q, JOY_BUTTON_LEFT_SHOULDER],
 	"pitch_right":[KEY_E, JOY_BUTTON_RIGHT_SHOULDER],
 	"forward":[KEY_D,KEY_RIGHT,JOY_BUTTON_DPAD_RIGHT],"reverse":[KEY_A,KEY_LEFT,JOY_BUTTON_DPAD_LEFT],"brake":[KEY_S,KEY_DOWN,JOY_BUTTON_A],"reset":[KEY_R,JOY_BUTTON_Y],"debug":[KEY_F3,JOY_BUTTON_BACK],"pause":[KEY_ESCAPE,JOY_BUTTON_START]}
+
+func _enter_tree():
+	Session.load_profile()
+	set_meta("detail",Session.prefs["Full detail"])
 
 func _ready():
 	for action in bindings:
@@ -29,10 +35,19 @@ func _ready():
 				var key := InputEventKey.new()
 				key.physical_keycode = code
 				InputMap.action_add_event(action,key)
+	Session.load_profile()
+	pause_menu = preload("res://scripts/ui/pause.gd").new()
+	add_child(pause_menu)
 	_build_track()
 	$HUD/Controls.text = "SPACE  Jet     Q / E  Rotate     TAB  Tracks     T  Timer"
 	car = $Car
-	$Progress.begin(car, course, summit)
+	var adventure := course=="ORBIT" and Session.adventure
+	$Progress.begin(car, "ADVENTURE" if adventure else course, summit)
+	if adventure:
+		if Session.checkpoint:
+			$Progress.elapsed = Session.seconds
+			$Progress.height = maxf(0,(-40-car.position.y)/100)
+		add_child(preload("res://scripts/managers/checkpoints.gd").new())
 	$HUD/Footer/Telemetry.bind($Progress)
 	$Car/Thrusters.energy_changed.connect(_show_energy)
 
@@ -69,18 +84,22 @@ func road(coords: Array, grip := 1.1, color := "ffca69"):
 	roads.append([path,surface])
 
 func _unhandled_input(event):
+	if event.is_action_pressed("pause"):
+		pause_menu.toggle()
+		return
+	if get_tree().paused:
+		return
 	if event.is_action_pressed("timer"):
-		var display = $HUD/Footer/Telemetry
-		display.timer_visible = not display.timer_visible
+		Session.toggle("Timer")
 	if event.is_action_pressed("shake"):
-		$Camera.toggle_shake()
+		Session.toggle("Camera shake")
+		$Camera.shock = 0
+		$Camera.offset = Vector2.ZERO
 	if event.is_action_pressed("switch_track"):
 		get_tree().paused = false
 		var next: String = {"ORBIT":"range", "RUNWAY":"playground", "SWITCHBACK":"orbit"}[course]
 		get_tree().change_scene_to_file.call_deferred("res://scenes/levels/%s.tscn" % next)
 		return
-	if event.is_action_pressed("pause"):
-		get_tree().paused = not get_tree().paused
 	if event.is_action_pressed("reset"):
 		get_tree().paused = false
 		get_tree().reload_current_scene()
@@ -88,7 +107,7 @@ func _unhandled_input(event):
 		car.debug = not car.debug
 
 func _process(_dt):
-	var label := "  ORBIT    /    06   %s       A D  Drive     S  Brake     R  Reset     F3  Data     F4  Shake %s" % [course, "ON" if $Camera.shake_enabled else "OFF"]
+	var label := "  ORBIT    /    07   %s       A D  Drive     S  Brake     R  Reset     F3  Data     F4  Shake %s" % [course, "ON" if $Camera.shake_enabled else "OFF"]
 	if car.debug:
 		label = "  %.1f km/h     REAR %.0f N     FRONT %.0f N     + COM     | suspension" % [car.linear_velocity.length()*0.036,car.get_node("Rear").load_force/100,car.get_node("Front").load_force/100]
 	$HUD/Bar.text = "   PAUSED    /    ESC" if get_tree().paused else label

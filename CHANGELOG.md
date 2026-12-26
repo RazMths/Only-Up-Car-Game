@@ -1,3 +1,9 @@
+# 0.7.0 — UI and Progression
+
+- مقدمة Infinite Maze Studios القابلة للتخطي وقائمة رئيسية وإيقاف مؤقت وإعدادات دائمة.
+- Classic وAdventure بسجلات منفصلة واستئناف عند آخر نقطة إقليمية.
+- اختبارات جلسة اللعب والحفظ والاستئناف في tests/session.gd ونتائج الاختبارات في docs/phase7.txt.
+
 # 0.6.0 — Visual Identity
 
 - أسلوب حبر وورق مستوحى من أعمال Infinite Maze Studio المنشورة. اسم نصي عند البداية دون شعار رسمي.

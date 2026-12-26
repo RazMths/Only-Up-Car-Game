@@ -1,0 +1,15 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://studio/intro.gd" id="1"]
+[ext_resource type="VideoStreamTheora" path="res://studio/Infinite-Maze-Studios.ogv" id="2"]
+[node name="Intro" type="Control"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1")
+[node name="White" type="ColorRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+[node name="Film" type="VideoStreamPlayer" parent="."]
+mouse_filter = 2
+stream = ExtResource("2")
+expand = true
