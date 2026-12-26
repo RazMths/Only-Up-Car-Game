@@ -18,6 +18,8 @@ var steer := 0.0
 var braking := false
 
 func _physics_process(dt):
+	# Layer 3 contains pass-through training pads. Ignore their vertical edges on ascent.
+	set_collision_mask_value(3, linear_velocity.y >= -80)
 	if not automated:
 		boost = Input.is_action_pressed("boost")
 		steer = Input.get_axis("pitch_left", "pitch_right")

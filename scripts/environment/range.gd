@@ -1,10 +1,13 @@
 extends Node2D
 
 const Surface = preload("res://scripts/physics/surface.gd")
+var course := "RUNWAY"
 var roads := []
 var car
 
 const bindings = {
+	"switch_track":[KEY_TAB, JOY_BUTTON_RIGHT_STICK],
+	"shake":[KEY_F4, JOY_BUTTON_LEFT_STICK],
 	"boost":[KEY_SPACE, JOY_BUTTON_X],
 	"pitch_left":[KEY_Q, JOY_BUTTON_LEFT_SHOULDER],
 	"pitch_right":[KEY_E, JOY_BUTTON_RIGHT_SHOULDER],
@@ -25,6 +28,7 @@ func _ready():
 				key.physical_keycode = code
 				InputMap.action_add_event(action,key)
 	_build_track()
+	$HUD/Controls.text = "SPACE  Jet     Q / E  Rotate     TAB  Switch track"
 	car = $Car
 	$Car/Thrusters.energy_changed.connect(_show_energy)
 
@@ -61,6 +65,13 @@ func road(coords: Array, grip := 1.1, color := "ffca69"):
 	roads.append([path,surface])
 
 func _unhandled_input(event):
+	if event.is_action_pressed("shake"):
+		$Camera.toggle_shake()
+	if event.is_action_pressed("switch_track"):
+		get_tree().paused = false
+		var next := "playground" if course == "RUNWAY" else "range"
+		get_tree().change_scene_to_file.call_deferred("res://scenes/levels/%s.tscn" % next)
+		return
 	if event.is_action_pressed("pause"):
 		get_tree().paused = not get_tree().paused
 	if event.is_action_pressed("reset"):
@@ -70,17 +81,12 @@ func _unhandled_input(event):
 		car.debug = not car.debug
 
 func _process(_dt):
-	var label := "  R O A D   /   T O   O R B I T      •      02    TEST RANGE        D / A   DRIVE      S   BRAKE      R   RESET      F3   DATA  "
+	var label := "  ORBIT    /    03   %s       A D  Drive     S  Brake     R  Reset     F3  Data     F4  Shake %s" % [course, "ON" if $Camera.shake_enabled else "OFF"]
 	if car.debug:
 		label = "  %.1f km/h     REAR %.0f N     FRONT %.0f N     + COM     | suspension" % [car.linear_velocity.length()*0.036,car.get_node("Rear").load_force/100,car.get_node("Front").load_force/100]
 	$HUD/Bar.text = "   PAUSED    /    ESC" if get_tree().paused else label
 
 func _draw():
-	for i in range(-12,48):
-		var x := i*210
-		var peak := -210 - 120*sin(i*3.45)
-		draw_colored_polygon([Vector2(x-390,500),Vector2(x,peak),Vector2(x+440,500)],Color("79bac8"))
-		draw_colored_polygon([Vector2(x,peak),Vector2(x+440,500),Vector2(x+210,500)],Color("68aabb"))
 	for entry in roads:
 		var path: PackedVector2Array = entry[0]
 		var fill := path.duplicate()
@@ -93,6 +99,9 @@ func _draw():
 		draw_colored_polygon(fill,Color("233747"))
 		draw_polyline(path,Color("122636"),22,true)
 		draw_polyline(path,entry[1].tint,6,true)
+	_draw_signs()
+
+func _draw_signs():
 	for item in [[-240,0,"01   RUNWAY"],[900,0,"10°"],[1650,-90,"26°"],[3000,0,"BUMP"],[4100,0,"ICE"],[5500,0,"GRIP"],[6350,0,"GAP  1"],[7350,0,"GAP  2"]]:
 		var p := Vector2(item[0],item[1])
 		draw_line(p,p+Vector2.UP*114,Color("264357"),5)

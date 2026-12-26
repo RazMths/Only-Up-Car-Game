@@ -11,6 +11,7 @@ var query := PhysicsRayQueryParameters2D.create(Vector2.ZERO, Vector2.DOWN, 1)
 func solve(body: RigidBody2D, dt: float, drive: float, brake: float):
 	var down := body.transform.y
 	var space := get_world_2d().direct_space_state
+	query.collision_mask = body.collision_mask
 	var contact := {}
 	travel = body.extension
 	# Sample the circular tread, keeping the earliest support along the strut.
