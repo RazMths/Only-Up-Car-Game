@@ -1,11 +1,13 @@
 extends Node2D
 
 const Surface = preload("res://scripts/physics/surface.gd")
+var summit := Vector3.ZERO
 var course := "RUNWAY"
 var roads := []
 var car
 
 const bindings = {
+	"timer":[KEY_T, JOY_BUTTON_B],
 	"switch_track":[KEY_TAB, JOY_BUTTON_RIGHT_STICK],
 	"shake":[KEY_F4, JOY_BUTTON_LEFT_STICK],
 	"boost":[KEY_SPACE, JOY_BUTTON_X],
@@ -28,8 +30,10 @@ func _ready():
 				key.physical_keycode = code
 				InputMap.action_add_event(action,key)
 	_build_track()
-	$HUD/Controls.text = "SPACE  Jet     Q / E  Rotate     TAB  Switch track"
+	$HUD/Controls.text = "SPACE  Jet     Q / E  Rotate     TAB  Switch track     T  Timer"
 	car = $Car
+	$Progress.begin(car, course, summit)
+	$HUD/Footer/Telemetry.bind($Progress)
 	$Car/Thrusters.energy_changed.connect(_show_energy)
 
 func _show_energy(fraction: float):
@@ -65,6 +69,9 @@ func road(coords: Array, grip := 1.1, color := "ffca69"):
 	roads.append([path,surface])
 
 func _unhandled_input(event):
+	if event.is_action_pressed("timer"):
+		var display = $HUD/Footer/Telemetry
+		display.timer_visible = not display.timer_visible
 	if event.is_action_pressed("shake"):
 		$Camera.toggle_shake()
 	if event.is_action_pressed("switch_track"):
@@ -81,7 +88,7 @@ func _unhandled_input(event):
 		car.debug = not car.debug
 
 func _process(_dt):
-	var label := "  ORBIT    /    03   %s       A D  Drive     S  Brake     R  Reset     F3  Data     F4  Shake %s" % [course, "ON" if $Camera.shake_enabled else "OFF"]
+	var label := "  ORBIT    /    04   %s       A D  Drive     S  Brake     R  Reset     F3  Data     F4  Shake %s" % [course, "ON" if $Camera.shake_enabled else "OFF"]
 	if car.debug:
 		label = "  %.1f km/h     REAR %.0f N     FRONT %.0f N     + COM     | suspension" % [car.linear_velocity.length()*0.036,car.get_node("Rear").load_force/100,car.get_node("Front").load_force/100]
 	$HUD/Bar.text = "   PAUSED    /    ESC" if get_tree().paused else label

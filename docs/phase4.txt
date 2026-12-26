@@ -1,0 +1,67 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS settling [-39.9508018493652, 0.0]
+PASS drive (386.2705, -0.19095)
+PASS stop (-3.784862, 0.252453)
+PASS held brake (0.004517, -0.001166)
+PASS reverse (-386.264, 0.000348)
+PASS grades (3901.303, -32.56371)
+PASS bumps (3901.303, -32.56371)
+PASS wheel bounds -0.13722883164883
+PASS gaps (8333.958, 28.50056)
+PASS drop (-0.4109, -39.95074)
+PASS roof (16.34381, -34.54768)
+PASS wall 220 [(8634.956, 25.13819), (-0.704314, 3.919586)]
+PASS wall 840 [(8634.956, 25.03613), (0.002575, 0.00949)]
+PASS ice [90.6941528320312, 747.38671875]
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS ground steering locked -0.0125000551343
+PASS input and gauge (-0.974258, -67.06758)
+PASS variable height [34.0892639160156, 363.524597167969]
+PASS momentum (250.0, 306.0556)
+PASS no air refill 0.31333333333333
+PASS landing pulse (250.0, 196.0001)
+PASS cutoff 0.0
+PASS held empty (614.4674, -39.95272)
+PASS recharge 0.16
+PASS full 0.48
+PASS tilted thrust (181.8056, -135.2298)
+PASS offset torque -0.81594616174698
+PASS pitch -1 -2.02472305297852
+PASS counter steer 1.08734011650085
+PASS pitch 1 2.02472305297852
+PASS counter steer -1.08734011650085
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS pad (429.4791, -234.687)
+PASS pad (703.1125, -449.9497)
+PASS pad (1203.161, -694.8906)
+PASS pad (844.4188, -934.952)
+PASS pad (355.5601, -1189.904)
+PASS pad (5.05297, -1449.953)
+PASS pad (409.8012, -1719.893)
+PASS pad (727.7436, -1999.949)
+PASS pad (1190.048, -2289.93)
+PASS summit finish
+PASS flight zoom and recovery
+PASS horizontal lead
+fall (848.4826, -1999.95) rotation -0.01241546776146 shake 3.42359495162964
+PASS lower landing
+PASS fall retains record and finish time
+PASS camera bounds
+PASS downward lead
+PASS impact feedback
+PASS disable shake
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS stationary start
+PASS launch
+PASS pause freezes timer
+PASS peak retained after landing
+PASS fresh attempt restores peak
+PASS independent course
+PASS brief contact rejected
+PASS stable finish
+PASS time persisted
+PASS slower finish keeps PB

@@ -14,6 +14,7 @@ func jump(frames: int) -> float:
 
 func run():
 	var track = preload("res://scenes/levels/range.tscn").instantiate()
+	track.get_node("Progress").records.path = ""
 	root.add_child(track)
 	track.set_process(false)
 	track.get_node("Camera").set_process(false)

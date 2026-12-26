@@ -28,6 +28,7 @@ func spawn(x, y=-41, angle=0.0, speed=0.0):
 
 func run():
 	var track = preload("res://scenes/levels/range.tscn").instantiate()
+	track.get_node("Progress").records.path = ""
 	root.add_child(track)
 	track.set_process(false)
 	track.get_node("Camera").set_process(false)

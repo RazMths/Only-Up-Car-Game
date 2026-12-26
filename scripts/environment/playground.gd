@@ -9,6 +9,7 @@ const PADS := [
 
 func _build_track():
 	course = "SWITCHBACK"
+	summit = PADS[-1]
 	road([-1100,-360,-1100,0,1460,0,1650,-95,1840,-95,1840,-360])
 	for pad in PADS:
 		var platform := StaticBody2D.new()

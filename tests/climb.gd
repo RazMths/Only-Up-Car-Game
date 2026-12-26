@@ -31,6 +31,7 @@ func ticks(count):
 
 func run():
 	var track = preload("res://scenes/levels/playground.tscn").instantiate()
+	track.get_node("Progress").records.path = ""
 	root.add_child(track)
 	var car = track.get_node("Car")
 	var camera = track.get_node("Camera")
@@ -58,6 +59,10 @@ func run():
 			quit(1)
 			return
 		car.braking = false
+	var progress = track.get_node("Progress")
+	verify(progress.complete and progress.fastest>0,"summit finish")
+	var finish_time: float = progress.elapsed
+	var peak: float = progress.best
 	verify(widest<0.85 and camera.zoom.x>0.98,"flight zoom and recovery")
 	verify(ahead,"horizontal lead")
 	car.throttle = -1
@@ -69,6 +74,7 @@ func run():
 		await physics_frame
 	print("fall ",car.position," rotation ",car.rotation," shake ",peak_shake)
 	verify(car.position.y>-2200 and car.position.y<-100 and car.get_node("Thrusters").grounded and car.linear_velocity.length()<5,"lower landing")
+	verify(progress.elapsed==finish_time and progress.best==peak and progress.height<peak,"fall retains record and finish time")
 	verify(max_fraction<0.38,"camera bounds")
 	verify(below,"downward lead")
 	verify(peak_shake>0,"impact feedback")
