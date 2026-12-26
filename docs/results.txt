@@ -1,0 +1,16 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+
+PASS settling [-39.9508018493652, 0.0]
+PASS drive (386.2705, -0.19095)
+PASS stop (-3.784862, 0.252453)
+PASS held brake (0.004517, -0.001166)
+PASS reverse (-386.264, 0.000348)
+PASS grades (3901.303, -32.56371)
+PASS bumps (3901.303, -32.56371)
+PASS wheel bounds -0.13722883164883
+PASS gaps (8333.958, 28.50056)
+PASS drop (-0.4109, -39.95074)
+PASS roof (16.34381, -34.54768)
+PASS wall 220 [(8634.956, 25.13819), (-0.704314, 3.919586)]
+PASS wall 840 [(8634.956, 25.03613), (0.002575, 0.00949)]
+PASS ice [90.6941528320312, 747.38671875]
