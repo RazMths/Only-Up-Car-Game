@@ -1,8 +1,8 @@
 extends AnimatableBody2D
 
 const Surface = preload("res://scripts/physics/surface.gd")
-const COLORS := [Color("ffd07b"),Color("ff9758"),Color("adffdb"),Color("9cedff"),Color("e0acff")]
-const INK := Color("162c42")
+const Pen = preload("res://scripts/art/ink.gd")
+const INK := Color("19181a")
 var kind: String
 var width: float
 var zone: int
@@ -65,28 +65,38 @@ func advance(dt: float, car: RigidBody2D):
 
 func _draw():
 	var half := width/2
-	var color: Color = COLORS[zone]
+	var color: Color = Pen.PAPER
 	if kind == "ice": color = Color("66ecff")
 	if kind == "rubber": color = Color("90ff69")
 	if kind == "break": color = Color("ff6857")
 	match zone:
 		0:
 			for x in range(0,int(width)-15,20):
-				draw_rect(Rect2(x-half,20,17,36 if serial%2 else 12),Color("a7593e"))
+				draw_rect(Rect2(x-half,20,17,36 if serial%2 else 12),Color("bbb7ab"))
 			draw_line(Vector2(-half,30),Vector2(half,30),INK,4)
 		1:
 			draw_line(Vector2(-half,38),Vector2(half,38),INK,7)
 			for x in range(0,int(width)-39,40):
 				draw_polyline([Vector2(x-half,22),Vector2(x-half+20,38),Vector2(x-half+40,22)],color,4)
 		2,4:
-			draw_colored_polygon([Vector2(-half,20),Vector2(-half*0.65,62),Vector2(12,87),Vector2(half*0.7,49),Vector2(half,20)],Color("40556e") if zone==2 else Color("5e537c"))
-			draw_colored_polygon([Vector2(-half,20),Vector2(-half*0.65,62),Vector2(12,87),Vector2(-15,20)],Color("324160"))
+			draw_colored_polygon([Vector2(-half,20),Vector2(-half*0.65,62),Vector2(12,87),Vector2(half*0.7,49),Vector2(half,20)],Color("aaa9a5") if zone==2 else Color("85848a"))
+			draw_colored_polygon([Vector2(-half,20),Vector2(-half*0.65,62),Vector2(12,87),Vector2(-15,20)],Color("4b4b50"))
 		3:
 			for side in [-1,1]:
-				draw_rect(Rect2(side*half*0.65-33,20,66,40),Color("daedf4"))
+				draw_rect(Rect2(side*half*0.65-33,20,66,40),Color("e3e3df"))
 				draw_circle(Vector2(side*half*0.65,42),10,INK)
 	draw_rect(Rect2(-half,0,width,26),INK)
-	draw_line(Vector2(-half,0),Vector2(half,0),color,6)
+	draw_rect(Rect2(-half,-3,width,32),INK,false,2)
+	Pen.stroke(self,Vector2(-half,0),Vector2(half,0),color,5)
+	for side in [-1,1]:
+		var edge := Vector2(side*(half-20),14)
+		draw_circle(edge,6,Pen.PAPER)
+		draw_circle(edge,3,Pen.RED)
+		if zone==0:
+			Pen.hatch(self,Vector2(side*half*0.6,40),6)
+		if zone==2 or zone==4:
+			Pen.hatch(self,Vector2(side*half*0.4,50),8)
+			draw_arc(Vector2(side*half*0.24,50),10,0,TAU,20,INK,2,true)
 	var label := "%02d" % serial if serial else kind.to_upper()
 	label += "    >>>" if direction>0 else ("    <<<" if direction<0 else "    ORBIT")
 	draw_string(ThemeDB.fallback_font,Vector2(-half,21),label,HORIZONTAL_ALIGNMENT_CENTER,width,16,color)

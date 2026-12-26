@@ -11,6 +11,6 @@ func _ready():
 	add_child(collider)
 
 func _draw():
-	draw_rect(Rect2(-29,-29,58,58),Color("9f5333"))
-	draw_rect(Rect2(-25,-25,50,50),Color("ffbd65"),false,5)
-	draw_line(Vector2(-23,23),Vector2(23,-23),Color("ffbd65"),6)
+	draw_rect(Rect2(-29,-29,58,58),Color("242324"))
+	draw_rect(Rect2(-25,-25,50,50),Color("edeae0"),false,5)
+	draw_line(Vector2(-23,23),Vector2(23,-23),Color("edeae0"),6)

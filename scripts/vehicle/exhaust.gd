@@ -6,8 +6,8 @@ var smoke: CPUParticles2D
 var dust: CPUParticles2D
 
 func _ready():
-	smoke = plume(Color("b3dce6ed"), Vector2.DOWN, 0.42, 6)
-	dust = plume(Color("e8c590"), Vector2(side, -0.2), 0.26, 4)
+	smoke = plume(Color("9a777473"), Vector2.DOWN, 0.42, 6)
+	dust = plume(Color("a39d95"), Vector2(side, -0.2), 0.26, 4)
 	dust.position.y = 26
 	dust.explosiveness = 0.85
 
@@ -35,11 +35,11 @@ func _process(_dt):
 	queue_redraw()
 
 func _draw():
-	draw_rect(Rect2(-6,-5,12,9), Color("182638"))
-	draw_rect(Rect2(-7,2,14,3), Color("859bad"))
+	draw_rect(Rect2(-6,-5,12,9), Color("171719"))
+	draw_rect(Rect2(-7,2,14,3), Color("bab8b2"))
 	var length: float = flame_length * get_parent().power * (1 + 0.09 * sin(Time.get_ticks_msec()*0.06))
 	if length > 0:
 		for scale_factor in [1.0, 0.62, 0.33]:
 			var w: float = 6 * scale_factor
-			var tint := Color.ORANGE_RED if scale_factor == 1 else (Color.GOLD if scale_factor > 0.5 else Color.WHITE)
+			var tint := Color("df3622") if scale_factor == 1 else (Color("ffbe76") if scale_factor > 0.5 else Color.WHITE)
 			draw_colored_polygon([Vector2(-w,5), Vector2(w,5), Vector2(0,5 + length*scale_factor)], tint)

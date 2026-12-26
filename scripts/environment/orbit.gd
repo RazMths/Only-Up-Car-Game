@@ -20,7 +20,7 @@ func _build_track():
 	hint.world = self
 	$HUD.add_child(hint)
 	summit = PADS[-1]
-	road([-1850,-700,-1850,-210,-1450,-210,-1050,-40,-840,-125,-530,0,1440,0,1800,-160,2250,-160,2250,-700],1.1,"fbc178")
+	road([-1850,-700,-1850,-210,-1450,-210,-1050,-40,-840,-125,-530,0,1440,0,1800,-160,2250,-160,2250,-700],1.1,"fffbec")
 	for x in [-370,-295]:
 		var crate := preload("res://scripts/environment/crate.gd").new()
 		crate.position = Vector2(x,-32)
@@ -63,52 +63,77 @@ func _physics_process(dt):
 
 func _process(dt):
 	super(dt)
-	var ink := Color("142e45").lerp(Color.WHITE,smoothstep(3000,4100,-car.position.y))
+	var ink := Color("19181a")
 	$HUD/Bar.add_theme_color_override("font_color",ink)
 	$HUD/Controls.add_theme_color_override("font_color",ink)
 	if not get_tree().paused and not car.debug:
-		$HUD/Bar.text = "  %s     /     %.2f g     R  Retry     TAB  Practice" % [ZONES[zone],car.gravity_scale]
+		$HUD/Bar.text = "  %s     /     %.2f g     R  Retry     F3  Data" % [ZONES[zone],car.gravity_scale]
 		if GUST.has_point(car.position):
 			$HUD/Bar.text += "      WIND  ↗"
 
 func _draw_signs():
 	_landmarks()
-	draw_string(ThemeDB.fallback_font,Vector2(-140,42),"LAUNCH    /    01   >>>",0,-1,20,Color.WHITE)
-	draw_rect(GUST,Color(0.7,1,1,0.16))
+	draw_string(ThemeDB.fallback_font,Vector2(-180,104),"INFINITE MAZE STUDIO",HORIZONTAL_ALIGNMENT_CENTER,360,21,Color("bdbbb6"))
+	for x in [-195,195]:
+		draw_line(Vector2(x,95),Vector2(x*1.6,93),Color("a7a6a3"),1.6,true)
+	draw_string(ThemeDB.fallback_font,Vector2(-140,42),"START     /     01   >>>",0,-1,20,Color.WHITE)
+	draw_rect(GUST,Color(0.25,0.24,0.22,0.10))
 	for x in range(1000,1400,85):
 		for y in range(-2900,-2100,95):
 			var end := Vector2(x+28,y-40)
-			draw_line(Vector2(x,y),end,Color.WHITE,2)
-			draw_polyline([end+Vector2(-10,4),end,end+Vector2(1,11)],Color.WHITE,2)
+			draw_line(Vector2(x,y),end,Color("656364"),2)
+			draw_polyline([end+Vector2(-10,4),end,end+Vector2(1,11)],Color("656364"),2)
 
 func _landmarks():
-	var steel := Color("47798c")
+	var pen = preload("res://scripts/art/ink.gd")
+	# Pen-and-ink road signs behind the launch line.
+	for x in [-480,310,700,1060]:
+		var base := Vector2(x,0)
+		var top := base+Vector2(3,-105-abs(x)%90)
+		pen.stroke(self,base,top,Color("535252"),5)
+		pen.stroke(self,top+Vector2(-19,13),top+Vector2(21,11),Color("535252"),4)
+		for side in [-1,1]:
+			draw_circle(top+Vector2(side*14,7),4,Color("535252"))
+		if x!=1060:
+			var finish := 310 if x<0 else (700 if x==310 else 1060)
+			var to := Vector2(finish+3,-105-abs(finish)%90)
+			var wire := PackedVector2Array()
+			for j in 41:
+				var t := j/40.0
+				wire.append(top.lerp(to,t)+Vector2(0,6+sin(t*PI)*46))
+			draw_polyline(wire,Color("75736f"),1.4,true)
+	var steel := Color("787777")
 	for x in [-180,610,1450]:
 		var foot := Vector2(x,-1070)
-		draw_rect(Rect2(foot-Vector2(95,280),Vector2(190,280)),Color("649bac"))
+		draw_rect(Rect2(foot-Vector2(95,280),Vector2(190,280)),Color("b2afaa"))
 		for i in 6:
 			draw_line(foot+Vector2(-78,-30-i*40),foot+Vector2(78,-30-i*40),steel,13)
 		draw_line(foot,foot+Vector2.UP*690,steel,19)
 		draw_line(foot+Vector2(-90,-625),foot+Vector2(365,-625),steel,16)
 		draw_polyline([foot+Vector2(-85,-625),foot+Vector2.UP*690,foot+Vector2(335,-625)],steel,4)
 		draw_line(foot+Vector2(300,-625),foot+Vector2(300,-455),steel,3)
-		draw_line(foot+Vector2(-175,-120),foot+Vector2(430,-120),Color("5f8fa0"),42)
+		draw_arc(foot+Vector2(300,-445),10,-PI/2,PI,16,steel,4,true)
+		for i in 10:
+			pen.stroke(self,foot+Vector2(-68+40*i,-619),foot+Vector2(-43+40*i,-633),Color("c0bfba"),2)
+		for i in 8:
+			pen.hatch(self,foot+Vector2(-6,-600+i*55),3,Color("dad8d1"))
+		draw_line(foot+Vector2(-175,-120),foot+Vector2(430,-120),Color("999999"),42)
 	for x in [0,810,1700]:
 		var hub := Vector2(x,-2700)
-		draw_line(hub,hub+Vector2.DOWN*350,Color("a4ced6"),15)
+		draw_line(hub,hub+Vector2.DOWN*350,Color("858688"),15)
 		for blade in 3:
-			draw_line(hub,hub+Vector2.UP.rotated(blade*TAU/3+0.4)*142,Color("cfe5e6"),13,true)
+			draw_line(hub,hub+Vector2.UP.rotated(blade*TAU/3+0.4)*142,Color("919191"),13,true)
 		draw_circle(hub,17,steel)
 		var balloon := hub+Vector2(240,-295)
 		draw_rect(Rect2(balloon+Vector2(-18,65),Vector2(36,25)),steel)
-		draw_circle(balloon,62,Color("eb9167"))
-		draw_arc(balloon,44,0,TAU,48,Color("ffe1b1"),16)
+		draw_circle(balloon,62,Color("f5f4ea"))
+		draw_arc(balloon,44,0,TAU,48,Color("979792"),16)
 	for i in 11:
 		var p := Vector2(-760+i*743%2500,-3700-i*430)
 		draw_set_transform(p,sin(i)*0.58)
-		draw_rect(Rect2(-23,-36,46,72),Color("a9b4cb"))
+		draw_rect(Rect2(-23,-36,46,72),Color("b8b8b7"))
 		for side in [-1,1]:
 			for panel in 4:
-				draw_rect(Rect2(side*(42+panel*29)-13,-27,26,54),Color("425898"))
-		draw_arc(Vector2(0,-65),32,0,PI,24,Color("bdcee2"),7)
+				draw_rect(Rect2(side*(42+panel*29)-13,-27,26,54),Color("737378"))
+		draw_arc(Vector2(0,-65),32,0,PI,24,Color("e2e1dd"),7)
 	draw_set_transform(Vector2.ZERO)

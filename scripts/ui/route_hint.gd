@@ -28,7 +28,7 @@ func _draw():
 	if screen.distance_to(point)<30:
 		return
 	var arrow := (screen-point).normalized()
-	draw_rect(Rect2(point-Vector2(64,14),Vector2(128,28)),Color("162c42"))
+	draw_rect(Rect2(point-Vector2(64,14),Vector2(128,28)),Color("19181a"))
 	draw_string(ThemeDB.fallback_font,point+Vector2(-64,6),"%02d   %.1f m" % [next+1,target.distance_to(world.car.position+Vector2.DOWN*40)/100],HORIZONTAL_ALIGNMENT_CENTER,128,16,Color.WHITE)
 	var edge := point+arrow*minf(65/maxf(0.01,absf(arrow.x)),15/maxf(0.01,absf(arrow.y)))
-	draw_colored_polygon([edge+arrow*12,edge+arrow.orthogonal()*8,edge-arrow.orthogonal()*8],Color("ffce61"))
+	draw_colored_polygon([edge+arrow*12,edge+arrow.orthogonal()*8,edge-arrow.orthogonal()*8],Color("e43b26"))

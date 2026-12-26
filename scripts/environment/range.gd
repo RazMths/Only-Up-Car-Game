@@ -30,7 +30,7 @@ func _ready():
 				key.physical_keycode = code
 				InputMap.action_add_event(action,key)
 	_build_track()
-	$HUD/Controls.text = "SPACE  Jet     Q / E  Rotate     TAB  Switch track     T  Timer"
+	$HUD/Controls.text = "SPACE  Jet     Q / E  Rotate     TAB  Tracks     T  Timer"
 	car = $Car
 	$Progress.begin(car, course, summit)
 	$HUD/Footer/Telemetry.bind($Progress)
@@ -88,7 +88,7 @@ func _unhandled_input(event):
 		car.debug = not car.debug
 
 func _process(_dt):
-	var label := "  ORBIT    /    05   %s       A D  Drive     S  Brake     R  Reset     F3  Data     F4  Shake %s" % [course, "ON" if $Camera.shake_enabled else "OFF"]
+	var label := "  ORBIT    /    06   %s       A D  Drive     S  Brake     R  Reset     F3  Data     F4  Shake %s" % [course, "ON" if $Camera.shake_enabled else "OFF"]
 	if car.debug:
 		label = "  %.1f km/h     REAR %.0f N     FRONT %.0f N     + COM     | suspension" % [car.linear_velocity.length()*0.036,car.get_node("Rear").load_force/100,car.get_node("Front").load_force/100]
 	$HUD/Bar.text = "   PAUSED    /    ESC" if get_tree().paused else label
@@ -103,9 +103,15 @@ func _draw():
 			fill.remove_at(fill.size()-1)
 		fill.append(Vector2(fill[-1].x,1050))
 		fill.append(Vector2(fill[0].x,1050))
-		draw_colored_polygon(fill,Color("233747"))
-		draw_polyline(path,Color("122636"),22,true)
-		draw_polyline(path,entry[1].tint,6,true)
+		draw_colored_polygon(fill,Color("242326"))
+		draw_polyline(path,Color("19181a"),22,true)
+		draw_polyline(path,entry[1].tint,5,true)
+		for j in range(path.size()-1):
+			var start := path[j]
+			var end := path[j+1]
+			for k in range(0,int(end.x-start.x),10):
+				var p := start.lerp(end,k/(end.x-start.x))+Vector2.DOWN*7
+				draw_line(p,p+Vector2(-7,10+5*sin(k)),Color("777571"),1.3,true)
 	_draw_signs()
 
 func _draw_signs():
