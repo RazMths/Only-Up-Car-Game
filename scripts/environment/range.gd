@@ -4,7 +4,11 @@ const Surface = preload("res://scripts/physics/surface.gd")
 var roads := []
 var car
 
-const bindings = {"forward":[KEY_D,KEY_RIGHT,JOY_BUTTON_DPAD_RIGHT],"reverse":[KEY_A,KEY_LEFT,JOY_BUTTON_DPAD_LEFT],"brake":[KEY_S,KEY_DOWN,JOY_BUTTON_A],"reset":[KEY_R,JOY_BUTTON_Y],"debug":[KEY_F3,JOY_BUTTON_BACK],"pause":[KEY_ESCAPE,JOY_BUTTON_START]}
+const bindings = {
+	"boost":[KEY_SPACE, JOY_BUTTON_X],
+	"pitch_left":[KEY_Q, JOY_BUTTON_LEFT_SHOULDER],
+	"pitch_right":[KEY_E, JOY_BUTTON_RIGHT_SHOULDER],
+	"forward":[KEY_D,KEY_RIGHT,JOY_BUTTON_DPAD_RIGHT],"reverse":[KEY_A,KEY_LEFT,JOY_BUTTON_DPAD_LEFT],"brake":[KEY_S,KEY_DOWN,JOY_BUTTON_A],"reset":[KEY_R,JOY_BUTTON_Y],"debug":[KEY_F3,JOY_BUTTON_BACK],"pause":[KEY_ESCAPE,JOY_BUTTON_START]}
 
 func _ready():
 	for action in bindings:
@@ -20,7 +24,14 @@ func _ready():
 				var key := InputEventKey.new()
 				key.physical_keycode = code
 				InputMap.action_add_event(action,key)
+	_build_track()
 	car = $Car
+	$Car/Thrusters.energy_changed.connect(_show_energy)
+
+func _show_energy(fraction: float):
+	$HUD/Fuel.value = fraction * 100
+
+func _build_track():
 	road([-1700,-400,-1700,0,900,0,1400,-90,1650,-90,2000,-260,2350,-260,2850,0,3100,0,3150,-18,3200,0,3450,0,3540,-58,3580,-58,3670,0,4100,0])
 	road([4100,0,5500,0],0.12,"86edff")
 	road([5500,0,6350,0],1.55,"80efbc")
@@ -59,7 +70,7 @@ func _unhandled_input(event):
 		car.debug = not car.debug
 
 func _process(_dt):
-	var label := "  R O A D   /   T O   O R B I T      •      01    TEST RANGE        D / A   DRIVE      S   BRAKE      R   RESET      F3   DATA  "
+	var label := "  R O A D   /   T O   O R B I T      •      02    TEST RANGE        D / A   DRIVE      S   BRAKE      R   RESET      F3   DATA  "
 	if car.debug:
 		label = "  %.1f km/h     REAR %.0f N     FRONT %.0f N     + COM     | suspension" % [car.linear_velocity.length()*0.036,car.get_node("Rear").load_force/100,car.get_node("Front").load_force/100]
 	$HUD/Bar.text = "   PAUSED    /    ESC" if get_tree().paused else label

@@ -13,16 +13,25 @@ extends RigidBody2D
 var debug := false
 var automated := false
 var throttle := 0.0
+var boost := false
+var steer := 0.0
 var braking := false
 
 func _physics_process(dt):
 	if not automated:
+		boost = Input.is_action_pressed("boost")
+		steer = Input.get_axis("pitch_left", "pitch_right")
 		throttle = Input.get_axis("reverse", "forward")
 		braking = Input.is_action_pressed("brake")
 	for axle in [$Rear, $Front]:
 		var ratio: float = axle.wheel.omega * 20 * signf(throttle) / free_speed
 		var torque := throttle * motor_torque * clampf(1 - ratio, 0, 1)
 		axle.solve(self, dt, 0 if braking else torque, brake_torque if braking else rolling_drag)
+
+	var supported: bool = $Rear.load_force + $Front.load_force > 0
+	$Thrusters.step(self, dt, boost, supported)
+	if not ($Rear.touching or $Front.touching):
+		$AirControl.step(self, steer)
 
 func _process(_dt):
 	$Art.queue_redraw()
