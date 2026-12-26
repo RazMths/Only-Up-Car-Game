@@ -39,6 +39,9 @@ func solve(body: RigidBody2D, dt: float, drive: float, brake: float):
 		var lever := point - body.center_of_mass.rotated(body.rotation)
 		var velocity := body.linear_velocity - lever.orthogonal() * body.angular_velocity
 		tangent = Vector2(-normal.y, normal.x)
+		if contact.collider is AnimatableBody2D:
+			var deck := contact.collider as AnimatableBody2D
+			velocity -= deck.constant_linear_velocity - (contact.position-deck.global_position).orthogonal()*deck.constant_angular_velocity
 		speed = velocity.dot(tangent)
 		var spring: float = (body.extension - travel) * body.stiffness
 		load_force = clampf(spring - velocity.dot(normal) * body.damping, 0, body.mass * 6000)

@@ -76,7 +76,7 @@ func _unhandled_input(event):
 		$Camera.toggle_shake()
 	if event.is_action_pressed("switch_track"):
 		get_tree().paused = false
-		var next := "playground" if course == "RUNWAY" else "range"
+		var next: String = {"ORBIT":"range", "RUNWAY":"playground", "SWITCHBACK":"orbit"}[course]
 		get_tree().change_scene_to_file.call_deferred("res://scenes/levels/%s.tscn" % next)
 		return
 	if event.is_action_pressed("pause"):
@@ -88,7 +88,7 @@ func _unhandled_input(event):
 		car.debug = not car.debug
 
 func _process(_dt):
-	var label := "  ORBIT    /    04   %s       A D  Drive     S  Brake     R  Reset     F3  Data     F4  Shake %s" % [course, "ON" if $Camera.shake_enabled else "OFF"]
+	var label := "  ORBIT    /    05   %s       A D  Drive     S  Brake     R  Reset     F3  Data     F4  Shake %s" % [course, "ON" if $Camera.shake_enabled else "OFF"]
 	if car.debug:
 		label = "  %.1f km/h     REAR %.0f N     FRONT %.0f N     + COM     | suspension" % [car.linear_velocity.length()*0.036,car.get_node("Rear").load_force/100,car.get_node("Front").load_force/100]
 	$HUD/Bar.text = "   PAUSED    /    ESC" if get_tree().paused else label
